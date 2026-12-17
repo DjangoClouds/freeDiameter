@@ -208,7 +208,8 @@ again:
 		if ( TS_IS_INFERIOR( &now, &first->timeout ) ) {
 			int ret;
 
-			ret = pthread_cond_timedwait(&exp_cond, &exp_lock, &first->timeout);
+			struct timespec timeout = first->timeout;	/* Local copy on stack to avoid race state session gets freed. */
+			ret = pthread_cond_timedwait(&exp_cond, &exp_lock, &timeout);
 			switch (ret) {
 			case 0:
 			case ETIMEDOUT:
